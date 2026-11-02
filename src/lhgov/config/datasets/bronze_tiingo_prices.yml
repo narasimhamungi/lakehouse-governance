@@ -1,0 +1,100 @@
+dataset: bronze.tiingo_prices
+layer: bronze
+path: bronze/tiingo_prices
+source_id: tiingo
+description: Daily OHLCV from Tiingo for the sector-stratified sample; close is unadjusted, adj_* are adjusted.
+primary_key: [ticker, date]
+series_key: [ticker]
+date_column: date
+max_quarantine_rate: 0.02
+contract:
+  ticker: string
+  date: datetime
+  open: float
+  high: float
+  low: float
+  close: float
+  adj_open: float
+  adj_high: float
+  adj_low: float
+  adj_close: float
+  volume: int
+  adj_volume: float
+rules:
+  - id: schema_contract
+    kind: schema
+    severity: fail
+  - id: key_not_null
+    kind: not_null
+    columns: [ticker, date]
+    severity: quarantine
+  - id: close_not_null
+    kind: not_null
+    columns: [close, adj_close]
+    severity: quarantine
+  - id: duplicate_key
+    kind: unique
+    columns: [ticker, date]
+    severity: quarantine
+  - id: positive_prices
+    kind: range
+    columns: [open, high, low, close, adj_open, adj_high, adj_low, adj_close]
+    min: 0
+    min_inclusive: false
+    severity: quarantine
+  - id: high_ge_low
+    kind: expression
+    expr: "high >= low and adj_high >= adj_low"
+    severity: quarantine
+  - id: future_dated
+    kind: expression
+    expr: "date <= @as_of"
+    severity: quarantine
+  - id: freshness
+    kind: freshness
+    column: date
+    max_lag_days: 5
+    severity: fail
+  - id: partition_volume
+    kind: row_count
+    min_rows: 1
+    max_drop_vs_previous: 0.2
+    max_series_drop_vs_previous: 0.1
+    severity: fail
+  - id: trading_day_gaps
+    kind: ts_gaps
+    max_missing_per_series: 0
+    severity: warn
+  - id: stale_close
+    kind: ts_stale
+    value_column: close
+    max_run: 5
+    severity: warn
+  - id: price_spike
+    kind: ts_spike
+    value_column: adj_close
+    threshold: 0.25
+    reversal_tolerance: 0.2
+    severity: quarantine
+    exceptions:   # reviewed: real two-day reversals in market reports, not bad prints
+      - {ticker: PCG, date: 2019-10-28, reviewed: 2026-10-30,
+         note: "PG&E fell about 24% to a record low during the Kincade fire, then rose 33.1% on 2019-10-29 (ABC7, KTVU)"}
+      - {ticker: OKE, date: 2020-03-18, reviewed: 2026-10-30,
+         note: "ONEOK -28.4% on 2020-03-18 and +33.2% on 2020-03-19 as oil fell to its lowest since 2002"}
+      - {ticker: HIG, date: 2020-03-18, reviewed: 2026-10-30,
+         note: "Hartford -21.2% on 2020-03-18 and +27.7% on 2020-03-19 in the March 2020 sell-off"}
+  - id: split_not_adjusted
+    description: split events come from yfinance's stock_splits column; Tiingo's bronze keeps no split field
+    kind: ts_split_adjustment
+    adjusted_columns: [adj_close]
+    split_column: stock_splits
+    split_reference: bronze.yfinance_prices
+    severity: quarantine
+  - id: vs_yfinance_adj_close
+    description: same 0.5% band as marketdata-lakehouse's reconciliation module
+    kind: cross_source
+    reference: bronze.yfinance_prices
+    keys: [ticker, date]
+    column: adj_close
+    tolerance: 0.005
+    severity: warn

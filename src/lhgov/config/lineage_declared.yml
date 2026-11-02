@@ -1,0 +1,26 @@
+# Jobs that run inside marketdata-lakehouse, outside lhgov. lhgov cannot
+# observe them, so they are declared here and drawn as dashed edges.
+# Inputs are the governed bronze datasets when the lakehouse build reads the
+# governed root (MDL_DATA_ROOT pointed at LHGOV_GOVERNED_ROOT).
+jobs:
+  - name: mdl.build_silver_prices
+    inputs: [bronze.yfinance_prices]
+    outputs: [silver.yfinance_prices]
+  - name: mdl.build_silver_prices
+    inputs: [bronze.tiingo_prices]
+    outputs: [silver.tiingo_prices]
+  - name: mdl.reconcile_prices
+    inputs: [silver.yfinance_prices, silver.tiingo_prices]
+    outputs: [gold.fact_price_daily_consensus]
+  - name: mdl.build_fact_price_daily
+    inputs: [silver.yfinance_prices, silver.tiingo_prices]
+    outputs: [gold.fact_price_daily]
+  - name: mdl.build_dim_security
+    inputs: [bronze.constituents, bronze.openfigi_mapping]
+    outputs: [gold.dim_security]
+  - name: mdl.build_fact_macro_rate
+    inputs: [bronze.fred_series]
+    outputs: [gold.fact_macro_rate]
+  - name: lhgov.refdata_sync
+    inputs: [gold.dim_security]
+    outputs: [governance.refdata_instrument]

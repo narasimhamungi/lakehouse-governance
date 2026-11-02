@@ -1,0 +1,34 @@
+dataset: bronze.openfigi_mapping
+layer: bronze
+path: bronze/openfigi_mapping
+source_id: openfigi
+description: Ticker to FIGI mapping from OpenFIGI.
+primary_key: [ticker]
+max_quarantine_rate: 0.05
+contract:
+  ticker: string
+  figi: string
+  composite_figi: string
+  share_class_figi: string
+  name: string
+  security_type: string
+  market_sector: string
+optional_columns: [composite_figi, share_class_figi, name, security_type, market_sector]
+rules:
+  - id: schema_contract
+    kind: schema
+    severity: fail
+  - id: figi_present
+    kind: not_null
+    columns: [ticker, figi]
+    severity: quarantine
+  - id: figi_format
+    description: FIGIs are 12 characters, BBG prefix, no vowels
+    kind: pattern
+    column: figi
+    regex: "BBG[0-9B-DF-HJ-NP-TV-Z]{9}"
+    severity: quarantine
+  - id: duplicate_ticker
+    kind: unique
+    columns: [ticker]
+    severity: quarantine

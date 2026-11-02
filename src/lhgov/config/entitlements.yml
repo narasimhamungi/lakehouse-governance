@@ -1,0 +1,86 @@
+# Entitlement policy: the source of truth for who may read what.
+# `lhgov entitlements apply` compiles it into one Postgres role and one
+# schema of views per role. Columns not listed never leave the database;
+# row filters are part of the view, so they cannot be skipped by a caller.
+#
+# Row filter grammar (AND-ed):
+#   {column, op, value}          op: = != < <= > >=
+#   {column, op: in, values}     also not_in
+#   {column, op, relative}       relative: "-15 minutes", "-1 day" (from now())
+
+# Optional: a login role the serving layer connects as. It is granted every
+# lhgov_* role so it can SET ROLE. Leave null when connecting as a superuser.
+gateway_login: null
+
+datasets:
+  gold.prices:
+    description: Consensus adjusted close per security per day, with the reconciliation outcome.
+    relation: governance.v_gold_prices
+    # dim_security is SCD Type 2 and the lakehouse loads facts under the key current at load time, so rows
+    # under a superseded key are an older load of the same dates: only the current key is read.
+    base_view: |
+      SELECT d.date, s.ticker, s.gics_sector, c.adj_close, c.primary_source,
+             c.sources_available, c.pct_diff, c.reconciliation_flag
+      FROM public.fact_price_daily_consensus c
+      JOIN public.dim_security s ON s.security_key = c.security_key AND s.is_current
+      JOIN public.dim_date d ON d.date_key = c.date_key
+    columns: [date, ticker, gics_sector, adj_close, primary_source, sources_available, pct_diff, reconciliation_flag]
+  gold.macro_rates:
+    description: FRED series as loaded into the gold layer.
+    relation: governance.v_gold_macro_rates
+    base_view: |
+      SELECT d.date, m.series_id, m.value
+      FROM public.fact_macro_rate m
+      JOIN public.dim_date d ON d.date_key = m.date_key
+    columns: [date, series_id, value]
+  refdata.instruments:
+    description: Current instrument master with the ticker in effect today.
+    relation: refdata.v_instrument_current
+    columns: [instrument_id, name, instrument_type, exchange_mic, country_iso2, country_name, currency, sector,
+              valid_from, current_ticker]
+  silver.broker_quotes:
+    description: Synthetic broker-style quotes after gating (synthetic data).
+    relation: broker.quote
+    columns: [msg_id, venue, seq_no, instrument_id, tenor, quote_ts, bid_px, ask_px, mid_px, bid_yld, ask_yld,
+              bid_size, ask_size, condition]
+  governance.dq_status:
+    description: Latest gate result per dataset.
+    relation: governance.v_dq_latest
+    columns: [dataset_id, partition_key, status, finished_at, rows_in, rows_published, rows_quarantined, publish_rate]
+
+roles:
+  quant_research:
+    description: Internal research. Consensus prices, macro series, reference data and DQ status; no broker quotes.
+    grants:
+      gold.prices: {columns: all}
+      gold.macro_rates: {columns: all}
+      refdata.instruments: {columns: all}
+      governance.dq_status: {columns: all}
+  rates_desk:
+    description: Rates trading. Real-time broker quotes with sizes, instrument names; no equity data.
+    grants:
+      silver.broker_quotes: {columns: all}
+      refdata.instruments: {columns: [instrument_id, name, instrument_type, currency]}
+      governance.dq_status: {columns: all}
+  research_delayed:
+    description: Research seat on a delayed licence. Broker mid prices only, at least 15 minutes old.
+    grants:
+      silver.broker_quotes:
+        columns: [quote_ts, instrument_id, tenor, mid_px]
+        row_filter:
+          - {column: quote_ts, op: "<=", relative: "-15 minutes"}
+  client_tech_fund:
+    description: External client licensed for Information Technology names only, end of day, T+1.
+    grants:
+      gold.prices:
+        columns: [date, ticker, adj_close]
+        row_filter:
+          - {column: gics_sector, op: in, values: [Information Technology]}
+          - {column: date, op: "<=", relative: "-1 day"}
+
+# Who holds which role. The serving layer maps API keys onto these principals.
+principals:
+  alice@research: quant_research
+  bob@rates: rates_desk
+  carol@delayed: research_delayed
+  client-tech-001: client_tech_fund

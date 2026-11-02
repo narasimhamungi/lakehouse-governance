@@ -1,0 +1,21 @@
+iso2,iso3,name,region,currency
+US,USA,United States,Americas,USD
+CA,CAN,Canada,Americas,CAD
+BM,BMU,Bermuda,Americas,BMD
+KY,CYM,Cayman Islands,Americas,KYD
+GB,GBR,United Kingdom,Europe,GBP
+IE,IRL,Ireland,Europe,EUR
+JE,JEY,Jersey,Europe,GBP
+NL,NLD,Netherlands,Europe,EUR
+CH,CHE,Switzerland,Europe,CHF
+DE,DEU,Germany,Europe,EUR
+FR,FRA,France,Europe,EUR
+LU,LUX,Luxembourg,Europe,EUR
+SE,SWE,Sweden,Europe,SEK
+IL,ISR,Israel,Middle East,ILS
+JP,JPN,Japan,Asia-Pacific,JPY
+SG,SGP,Singapore,Asia-Pacific,SGD
+HK,HKG,Hong Kong,Asia-Pacific,HKD
+AU,AUS,Australia,Asia-Pacific,AUD
+CN,CHN,China,Asia-Pacific,CNY
+IN,IND,India,Asia-Pacific,INR

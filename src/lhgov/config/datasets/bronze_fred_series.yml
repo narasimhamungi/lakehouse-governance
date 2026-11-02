@@ -1,0 +1,62 @@
+dataset: bronze.fred_series
+layer: bronze
+path: bronze/fred_series
+source_id: fred
+description: FRED observations, one file per series per ingest partition.
+primary_key: [series_id, date]
+series_key: [series_id]
+date_column: date
+max_quarantine_rate: 0.01
+contract:
+  date: datetime
+  series_id: string
+  value: float
+rules:
+  - id: schema_contract
+    kind: schema
+    severity: fail
+  - id: value_present
+    kind: not_null
+    columns: [date, series_id, value]
+    severity: quarantine
+  - id: duplicate_observation
+    kind: unique
+    columns: [series_id, date]
+    severity: quarantine
+  - id: plausible_rate
+    description: rates in percent; outside -5..30 is a unit or parsing error
+    kind: range
+    where: "series_id != 'CPIAUCSL'"
+    columns: [value]
+    min: -5
+    max: 30
+    severity: quarantine
+  - id: plausible_index_level
+    description: CPI is an index level, not a rate
+    kind: range
+    where: "series_id == 'CPIAUCSL'"
+    columns: [value]
+    min: 0
+    min_inclusive: false
+    max: 2000
+    severity: quarantine
+  - id: future_dated
+    kind: expression
+    expr: "date <= @as_of"
+    severity: quarantine
+  - id: daily_freshness
+    kind: freshness
+    where: "series_id == 'DGS3MO' or series_id == 'DGS10'"
+    column: date
+    max_lag_days: 5
+    severity: fail
+  - id: daily_series_lag
+    kind: ts_series_lag
+    where: "series_id == 'DGS3MO' or series_id == 'DGS10'"
+    max_lag_periods: 3
+    severity: warn
+  - id: monthly_series_lag
+    kind: ts_series_lag
+    where: "series_id == 'FEDFUNDS' or series_id == 'CPIAUCSL'"
+    max_lag_periods: 1
+    severity: warn

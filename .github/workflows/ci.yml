@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # A real Postgres, as in marketdata-lakehouse's CI: role privileges, exclusion
+    # constraints and SCD-2 merges are exactly what a mock would get wrong.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: mdl
+          POSTGRES_PASSWORD: mdl_local_dev
+          POSTGRES_DB: lhgov_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U mdl -d lhgov_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Validate configuration
+        run: lhgov validate-config
+      - name: Tests (database tests may not be skipped)
+        env:
+          LHGOV_REQUIRE_DB: "1"
+        run: pytest -q

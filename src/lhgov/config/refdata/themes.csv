@@ -1,0 +1,12 @@
+theme_id,name,parent_theme_id,description
+technology,Technology,,Umbrella theme for technology exposures
+ai_compute,AI compute and semiconductors,technology,Chips and hardware sold into AI training and inference
+cloud_software,Cloud software,technology,Subscription software delivered as a service
+cybersecurity,Cybersecurity,technology,Security software and services
+healthcare,Healthcare,,Umbrella theme for healthcare exposures
+obesity_treatment,Obesity and metabolic treatment,healthcare,GLP-1 and related therapies
+energy,Energy,,Umbrella theme for energy exposures
+energy_transition,Energy transition,energy,"Renewables, grid and electrification"
+financials,Financials,,Umbrella theme for financial exposures
+digital_payments,Digital payments,financials,Card networks and payment processors
+defence,Defence and aerospace,,Defence contractors and aerospace suppliers

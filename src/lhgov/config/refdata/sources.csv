@@ -1,0 +1,8 @@
+source_id,name,provider,kind,licence,update_frequency,typical_latency,url,is_synthetic
+yfinance,Yahoo Finance prices via yfinance,Yahoo,vendor,Yahoo terms of service (personal use),daily,end of day,https://finance.yahoo.com,false
+tiingo,Tiingo end-of-day prices,Tiingo,vendor,Tiingo free-tier licence,daily,end of day,https://www.tiingo.com,false
+fred,FRED economic data,Federal Reserve Bank of St. Louis,public,FRED terms of use,series-dependent,series-dependent,https://fred.stlouisfed.org,false
+openfigi,OpenFIGI identifier mapping,OpenFIGI,public,OpenFIGI terms of use,on request,on request,https://www.openfigi.com,false
+sp500_constituents,S&P 500 constituents snapshot,marketdata-lakehouse ingest,public,source-dependent,daily,end of day,https://github.com/narasimhamungi/marketdata-lakehouse,false
+marketdata_lakehouse,marketdata-lakehouse gold layer,marketdata-lakehouse,internal,internal,daily,after the nightly build,https://github.com/narasimhamungi/marketdata-lakehouse,false
+synthetic_broker,Synthetic broker quote feed (Fenics/BGC-style message shape),lakehouse-governance,synthetic,synthetic test data; no vendor data,intraday,seconds,,true

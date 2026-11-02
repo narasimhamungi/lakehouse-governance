@@ -1,0 +1,869 @@
+{
+  "as_of": "2026-10-28",
+  "database": "lhgov_demo",
+  "synthetic": true,
+  "standin_gold": {
+    "dim_date": 260,
+    "dim_security": 40,
+    "fact_price_daily_consensus": 10351,
+    "fact_macro_rate": 520
+  },
+  "refdata": {
+    "day1_instruments": {
+      "opened": 40,
+      "changed": 0,
+      "closed": 0,
+      "unchanged": 0,
+      "corrected_same_day": 0,
+      "notes": []
+    },
+    "day1_tickers": {
+      "opened": 40,
+      "changed": 0,
+      "closed": 0,
+      "unchanged": 0,
+      "corrected_same_day": 0,
+      "notes": []
+    },
+    "day2_instruments": {
+      "opened": 0,
+      "changed": 1,
+      "closed": 0,
+      "unchanged": 39,
+      "corrected_same_day": 0,
+      "notes": []
+    },
+    "day2_tickers": {
+      "opened": 1,
+      "changed": 0,
+      "closed": 1,
+      "unchanged": 39,
+      "corrected_same_day": 0,
+      "notes": []
+    },
+    "provisional_ids": [
+      "SYNY",
+      "SYNZ"
+    ],
+    "resolve_SYNB_day1": "SYNFIGI00015",
+    "resolve_SYNB_day2": null,
+    "resolve_SYNBX_day2": "SYNFIGI00015",
+    "SYNC_sector_day1": "Consumer Discretionary",
+    "SYNC_sector_day2": "Industrials",
+    "SYNB_instrument": "SYNFIGI00015"
+  },
+  "entitlements_applied": {
+    "roles": 4,
+    "grants": 9,
+    "principals": 4,
+    "removed_roles": 0
+  },
+  "audit": {
+    "allowed": 5,
+    "denied": 5
+  },
+  "client_rows_only_it": true,
+  "client_latest_date": "2026-10-28",
+  "rates_rows": 501,
+  "delayed_rows": 469,
+  "entitlement_checks": [
+    {
+      "check": "alice@research reads gold.prices",
+      "decision": "allowed",
+      "rows": 10351,
+      "columns": [
+        "date",
+        "ticker",
+        "gics_sector",
+        "adj_close",
+        "primary_source",
+        "sources_available",
+        "pct_diff",
+        "reconciliation_flag"
+      ]
+    },
+    {
+      "check": "client-tech-001 reads gold.prices",
+      "decision": "allowed",
+      "rows": 1300,
+      "columns": [
+        "date",
+        "ticker",
+        "adj_close"
+      ]
+    },
+    {
+      "check": "client-tech-001 asks for gics_sector",
+      "decision": "denied",
+      "reason": "columns not licensed to client_tech_fund: ['gics_sector']"
+    },
+    {
+      "check": "client-tech-001 reads gold.macro_rates",
+      "decision": "denied",
+      "reason": "role client_tech_fund has no grant on gold.macro_rates"
+    },
+    {
+      "check": "bob@rates reads silver.broker_quotes",
+      "decision": "allowed",
+      "rows": 501,
+      "columns": [
+        "msg_id",
+        "venue",
+        "seq_no",
+        "instrument_id",
+        "tenor",
+        "quote_ts",
+        "bid_px",
+        "ask_px",
+        "mid_px",
+        "bid_yld",
+        "ask_yld",
+        "bid_size",
+        "ask_size",
+        "condition"
+      ]
+    },
+    {
+      "check": "carol@delayed reads silver.broker_quotes",
+      "decision": "allowed",
+      "rows": 469,
+      "columns": [
+        "quote_ts",
+        "instrument_id",
+        "tenor",
+        "mid_px"
+      ]
+    },
+    {
+      "check": "carol@delayed raw SQL on broker.quote",
+      "decision": "denied",
+      "reason": "database refused: permission denied for schema broker"
+    },
+    {
+      "check": "carol@delayed raw SQL on another role's view",
+      "decision": "denied",
+      "reason": "database refused: permission denied for schema ent_rates_desk"
+    },
+    {
+      "check": "mallory reads gold.prices",
+      "decision": "denied",
+      "reason": "unknown or inactive principal"
+    },
+    {
+      "check": "alice@research filters gold.prices to one ticker",
+      "decision": "allowed",
+      "rows": 5,
+      "columns": [
+        "date",
+        "ticker",
+        "gics_sector",
+        "adj_close",
+        "primary_source",
+        "sources_available",
+        "pct_diff",
+        "reconciliation_flag"
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "dataset": "bronze.yfinance_prices",
+      "partition": "ingest_date=2026-10-28",
+      "status": "published_with_quarantine",
+      "rows_in": 10390,
+      "published": 10351,
+      "quarantined": 38,
+      "dropped": 1,
+      "block_reasons": []
+    },
+    {
+      "dataset": "bronze.tiingo_prices",
+      "partition": "ingest_date=2026-10-28",
+      "status": "published",
+      "rows_in": 1560,
+      "published": 1560,
+      "quarantined": 0,
+      "dropped": 0,
+      "block_reasons": []
+    },
+    {
+      "dataset": "silver.broker_quotes",
+      "partition": "ingest_date=2026-10-28",
+      "status": "published_with_quarantine",
+      "rows_in": 479,
+      "published": 469,
+      "quarantined": 9,
+      "dropped": 1,
+      "block_reasons": []
+    },
+    {
+      "dataset": "silver.broker_quotes",
+      "partition": "ingest_date=2026-10-29",
+      "status": "published",
+      "rows_in": 32,
+      "published": 32,
+      "quarantined": 0,
+      "dropped": 0,
+      "block_reasons": []
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "partition": "ingest_date=2026-10-29",
+      "status": "blocked",
+      "rows_in": 10440,
+      "published": 0,
+      "quarantined": 0,
+      "dropped": 0,
+      "block_reasons": [
+        "schema_contract: missing ['adj_close']"
+      ]
+    },
+    {
+      "dataset": "bronze.tiingo_prices",
+      "partition": "ingest_date=2026-10-29",
+      "status": "blocked",
+      "rows_in": 1566,
+      "published": 0,
+      "quarantined": 0,
+      "dropped": 0,
+      "block_reasons": [
+        "quarantine rate 30.0% exceeds 2.0%: systemic break upstream, partition blocked"
+      ]
+    }
+  ],
+  "broker_loaded": 501,
+  "catches": [
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "null close",
+      "rule": "close_not_null",
+      "severity": "quarantine",
+      "key": "SYNA|2026-03-19",
+      "caught": true,
+      "how": "quarantined by close_not_null"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "negative price",
+      "rule": "positive_prices",
+      "severity": "quarantine",
+      "key": "SYNB|2026-04-02",
+      "caught": true,
+      "how": "quarantined by positive_prices"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "high below low",
+      "rule": "high_ge_low",
+      "severity": "quarantine",
+      "key": "SYNB|2026-04-16",
+      "caught": true,
+      "how": "quarantined by high_ge_low"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "conflicting duplicate (first)",
+      "rule": "duplicate_key",
+      "severity": "quarantine",
+      "key": "SYND|2026-04-30",
+      "caught": true,
+      "how": "quarantined by duplicate_key"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "conflicting duplicate (second)",
+      "rule": "duplicate_key",
+      "severity": "quarantine",
+      "key": "SYND|2026-04-30#2",
+      "caught": true,
+      "how": "quarantined by duplicate_key"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "future-dated row",
+      "rule": "future_dated",
+      "severity": "quarantine",
+      "key": "SYNF|2026-11-02",
+      "caught": true,
+      "how": "quarantined by future_dated"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "fat-finger print",
+      "rule": "price_spike",
+      "severity": "quarantine",
+      "key": "SYNG|2026-06-11",
+      "caught": true,
+      "how": "quarantined by price_spike"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-10-30",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-10-31",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-11-03",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-11-04",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-11-05",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-11-06",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-11-07",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-11-10",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-11-11",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-11-12",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-11-13",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-11-14",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-11-17",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-11-18",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-11-19",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-11-20",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-11-21",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-11-24",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-11-25",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-11-26",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-11-27",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-11-28",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-12-01",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-12-02",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-12-03",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-12-04",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-12-05",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-12-08",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-12-09",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "split not back-adjusted",
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "key": "SYNH|2025-12-10",
+      "caught": true,
+      "how": "quarantined by split_not_adjusted"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "frozen close",
+      "rule": "stale_close",
+      "severity": "warn",
+      "key": "SYNI",
+      "caught": true,
+      "how": "reported by stale_close (3 flagged)"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "missing trading days",
+      "rule": "trading_day_gaps",
+      "severity": "warn",
+      "key": "SYNJ",
+      "caught": true,
+      "how": "reported by trading_day_gaps (3 flagged)"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "unparseable volume",
+      "rule": "type_coercion",
+      "severity": "quarantine",
+      "key": "SYNK|2026-09-03",
+      "caught": true,
+      "how": "quarantined by type_coercion"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "series stopped updating",
+      "rule": "series_lag",
+      "severity": "warn",
+      "key": "SYNL",
+      "caught": true,
+      "how": "reported by series_lag (1 flagged)"
+    },
+    {
+      "dataset": "bronze.yfinance_prices",
+      "defect": "halving with no split recorded",
+      "rule": "unexplained_jump",
+      "severity": "warn",
+      "key": "SYNM",
+      "caught": true,
+      "how": "reported by unexplained_jump (3 flagged)"
+    },
+    {
+      "dataset": "bronze.tiingo_prices",
+      "defect": "vendor disagreement",
+      "rule": "vs_yfinance_adj_close",
+      "severity": "warn",
+      "key": "SYNE",
+      "caught": true,
+      "how": "reported by vs_yfinance_adj_close (1 flagged)"
+    },
+    {
+      "dataset": "silver.broker_quotes",
+      "defect": "crossed_quote",
+      "rule": "crossed_quote",
+      "severity": "quarantine",
+      "key": "SYNBRK-00000123",
+      "caught": true,
+      "how": "quarantined by crossed_quote"
+    },
+    {
+      "dataset": "silver.broker_quotes",
+      "defect": "negative_size",
+      "rule": "size_positive",
+      "severity": "quarantine",
+      "key": "SYNBRK-00000161",
+      "caught": true,
+      "how": "quarantined by size_positive"
+    },
+    {
+      "dataset": "silver.broker_quotes",
+      "defect": "missing_bid",
+      "rule": "bid_ask_present",
+      "severity": "quarantine",
+      "key": "SYNBRK-00000202",
+      "caught": true,
+      "how": "quarantined by bid_ask_present"
+    },
+    {
+      "dataset": "silver.broker_quotes",
+      "defect": "yield_in_wrong_units",
+      "rule": "yield_range",
+      "severity": "quarantine",
+      "key": "SYNBRK-00000244",
+      "caught": true,
+      "how": "quarantined by yield_range"
+    },
+    {
+      "dataset": "silver.broker_quotes",
+      "defect": "unknown_condition",
+      "rule": "known_condition",
+      "severity": "quarantine",
+      "key": "SYNBRK-00000281",
+      "caught": true,
+      "how": "quarantined by known_condition"
+    },
+    {
+      "dataset": "silver.broker_quotes",
+      "defect": "future_timestamp",
+      "rule": "future_quote",
+      "severity": "quarantine",
+      "key": "SYNBRK-00000322",
+      "caught": true,
+      "how": "quarantined by future_quote"
+    },
+    {
+      "dataset": "silver.broker_quotes",
+      "defect": "off_market_print",
+      "rule": "mid_spike",
+      "severity": "quarantine",
+      "key": "SYNBRK-00000363",
+      "caught": true,
+      "how": "quarantined by mid_spike"
+    },
+    {
+      "dataset": "silver.broker_quotes",
+      "defect": "conflicting_resend",
+      "rule": "duplicate_msg",
+      "severity": "quarantine",
+      "key": "SYNBRK-00000084",
+      "caught": true,
+      "how": "quarantined by duplicate_msg"
+    },
+    {
+      "dataset": "silver.broker_quotes",
+      "defect": "stale_quotes",
+      "rule": "stale_mid",
+      "severity": "warn",
+      "key": "SYN-UST-5Y",
+      "caught": true,
+      "how": "reported by stale_mid (5 flagged)"
+    },
+    {
+      "dataset": "silver.broker_quotes",
+      "defect": "dropped_messages",
+      "rule": "sequence_gap",
+      "severity": "warn",
+      "key": "470",
+      "caught": true,
+      "how": "reported by sequence_gap (3 flagged)"
+    }
+  ],
+  "all_seeded_defects_caught": true,
+  "yfinance_rules": [
+    {
+      "rule": "schema_contract",
+      "severity": "fail",
+      "outcome": "pass",
+      "failed": 0,
+      "checked": 10,
+      "pass_rate": 1.0
+    },
+    {
+      "rule": "type_coercion",
+      "severity": "quarantine",
+      "outcome": "quarantined",
+      "failed": 1,
+      "checked": 10390,
+      "pass_rate": 0.999904
+    },
+    {
+      "rule": "key_not_null",
+      "severity": "quarantine",
+      "outcome": "pass",
+      "failed": 0,
+      "checked": 10390,
+      "pass_rate": 1.0
+    },
+    {
+      "rule": "close_not_null",
+      "severity": "quarantine",
+      "outcome": "quarantined",
+      "failed": 1,
+      "checked": 10390,
+      "pass_rate": 0.999904
+    },
+    {
+      "rule": "duplicate_key",
+      "severity": "quarantine",
+      "outcome": "quarantined",
+      "failed": 2,
+      "checked": 10390,
+      "pass_rate": 0.999808
+    },
+    {
+      "rule": "positive_prices",
+      "severity": "quarantine",
+      "outcome": "quarantined",
+      "failed": 1,
+      "checked": 10390,
+      "pass_rate": 0.999904
+    },
+    {
+      "rule": "volume_non_negative",
+      "severity": "quarantine",
+      "outcome": "pass",
+      "failed": 0,
+      "checked": 10389,
+      "pass_rate": 1.0
+    },
+    {
+      "rule": "high_ge_low",
+      "severity": "quarantine",
+      "outcome": "quarantined",
+      "failed": 1,
+      "checked": 10390,
+      "pass_rate": 0.999904
+    },
+    {
+      "rule": "open_close_inside_range",
+      "severity": "warn",
+      "outcome": "warned",
+      "failed": 9,
+      "checked": 10389,
+      "pass_rate": 0.999134
+    },
+    {
+      "rule": "future_dated",
+      "severity": "quarantine",
+      "outcome": "quarantined",
+      "failed": 1,
+      "checked": 10390,
+      "pass_rate": 0.999904
+    },
+    {
+      "rule": "freshness",
+      "severity": "fail",
+      "outcome": "pass",
+      "failed": 0,
+      "checked": 1,
+      "pass_rate": 1.0
+    },
+    {
+      "rule": "partition_volume",
+      "severity": "fail",
+      "outcome": "pass",
+      "failed": 0,
+      "checked": 1,
+      "pass_rate": 1.0
+    },
+    {
+      "rule": "trading_day_gaps",
+      "severity": "warn",
+      "outcome": "warned",
+      "failed": 3,
+      "checked": 10390,
+      "pass_rate": 0.999711
+    },
+    {
+      "rule": "series_lag",
+      "severity": "warn",
+      "outcome": "warned",
+      "failed": 1,
+      "checked": 40,
+      "pass_rate": 0.975
+    },
+    {
+      "rule": "stale_close",
+      "severity": "warn",
+      "outcome": "warned",
+      "failed": 3,
+      "checked": 10389,
+      "pass_rate": 0.999711
+    },
+    {
+      "rule": "return_outlier",
+      "severity": "warn",
+      "outcome": "warned",
+      "failed": 4,
+      "checked": 9550,
+      "pass_rate": 0.999581
+    },
+    {
+      "rule": "price_spike",
+      "severity": "quarantine",
+      "outcome": "quarantined",
+      "failed": 1,
+      "checked": 10310,
+      "pass_rate": 0.999903
+    },
+    {
+      "rule": "split_not_adjusted",
+      "severity": "quarantine",
+      "outcome": "quarantined",
+      "failed": 30,
+      "checked": 520,
+      "pass_rate": 0.942308
+    },
+    {
+      "rule": "unexplained_jump",
+      "severity": "warn",
+      "outcome": "warned",
+      "failed": 3,
+      "checked": 10350,
+      "pass_rate": 0.99971
+    }
+  ]
+}

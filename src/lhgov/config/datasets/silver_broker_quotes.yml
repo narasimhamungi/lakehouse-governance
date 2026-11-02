@@ -1,0 +1,82 @@
+dataset: silver.broker_quotes
+layer: silver
+path: silver/broker_quotes
+source_id: synthetic_broker
+description: Normalised quotes from the synthetic broker-style feed (synthetic data, no vendor feed).
+primary_key: [msg_id]
+series_key: [instrument_id]
+date_column: quote_ts
+max_quarantine_rate: 0.05
+contract:
+  msg_id: string
+  seq_no: int
+  venue: string
+  instrument_id: string
+  tenor: string
+  quote_ts: datetime_utc
+  bid_px: float
+  ask_px: float
+  mid_px: float
+  bid_yld: float
+  ask_yld: float
+  bid_size: float
+  ask_size: float
+  condition: string
+rules:
+  - id: schema_contract
+    kind: schema
+    severity: fail
+  - id: key_fields_present
+    kind: not_null
+    columns: [msg_id, instrument_id, quote_ts]
+    severity: quarantine
+  - id: bid_ask_present
+    kind: not_null
+    columns: [bid_px, ask_px]
+    severity: quarantine
+  - id: duplicate_msg
+    kind: unique
+    columns: [msg_id]
+    severity: quarantine
+  - id: crossed_quote
+    kind: expression
+    expr: "bid_px <= ask_px"
+    severity: quarantine
+  - id: size_positive
+    kind: range
+    columns: [bid_size, ask_size]
+    min: 0
+    min_inclusive: false
+    severity: quarantine
+  - id: yield_range
+    description: yields in percent
+    kind: range
+    columns: [bid_yld, ask_yld]
+    min: -1
+    max: 20
+    severity: quarantine
+  - id: future_quote
+    kind: expression
+    expr: "quote_ts <= @now"
+    severity: quarantine
+  - id: known_condition
+    kind: allowed_values
+    column: condition
+    values: [firm, indicative]
+    severity: quarantine
+  - id: sequence_gap
+    kind: sequence_gap
+    column: seq_no
+    group_by: [venue]
+    severity: warn
+  - id: stale_mid
+    kind: ts_stale
+    value_column: mid_px
+    max_run: 20
+    severity: warn
+  - id: mid_spike
+    kind: ts_spike
+    value_column: mid_px
+    threshold: 0.01
+    reversal_tolerance: 0.25
+    severity: quarantine

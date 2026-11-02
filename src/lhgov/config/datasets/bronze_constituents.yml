@@ -1,0 +1,44 @@
+dataset: bronze.constituents
+layer: bronze
+path: bronze/constituents
+source_id: sp500_constituents
+description: Index constituents snapshot that feeds dim_security.
+primary_key: [ticker]
+max_quarantine_rate: 0.02
+contract:
+  ticker: string
+  company_name: string
+  gics_sector: string
+  gics_sub_industry: string
+  date_added: datetime
+  snapshot_date: datetime
+optional_columns: [date_added, gics_sub_industry]
+rules:
+  - id: schema_contract
+    kind: schema
+    severity: fail
+  - id: ticker_present
+    kind: not_null
+    columns: [ticker, company_name, gics_sector]
+    severity: quarantine
+  - id: ticker_format
+    kind: pattern
+    column: ticker
+    regex: "[A-Z][A-Z0-9\\-]{0,6}"
+    severity: quarantine
+  - id: duplicate_ticker
+    kind: unique
+    columns: [ticker]
+    severity: quarantine
+  - id: gics_sector_known
+    kind: allowed_values
+    column: gics_sector
+    values: [Communication Services, Consumer Discretionary, Consumer Staples, Energy, Financials, Health Care,
+             Industrials, Information Technology, Materials, Real Estate, Utilities]
+    severity: quarantine
+  - id: universe_size
+    description: the S&P 500 has about 503 lines (some issuers have two share classes)
+    kind: row_count
+    min_rows: 495
+    max_drop_vs_previous: 0.02
+    severity: fail

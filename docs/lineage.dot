@@ -1,0 +1,26 @@
+digraph lineage {
+  rankdir=LR;
+  node [shape=box, fontname="Helvetica"];
+  n_bronze_constituents [label="bronze.constituents"];
+  n_bronze_fred_series [label="bronze.fred_series"];
+  n_bronze_openfigi_mapping [label="bronze.openfigi_mapping"];
+  n_bronze_tiingo_prices [label="bronze.tiingo_prices"];
+  n_bronze_yfinance_prices [label="bronze.yfinance_prices"];
+  n_gold_dim_security [label="gold.dim_security"];
+  n_gold_fact_macro_rate [label="gold.fact_macro_rate"];
+  n_gold_fact_price_daily [label="gold.fact_price_daily"];
+  n_gold_fact_price_daily_consensus [label="gold.fact_price_daily_consensus"];
+  n_governance_refdata_instrument [label="governance.refdata_instrument"];
+  n_silver_tiingo_prices [label="silver.tiingo_prices"];
+  n_silver_yfinance_prices [label="silver.yfinance_prices"];
+  n_bronze_yfinance_prices -> n_silver_yfinance_prices [label="mdl.build_silver_prices", style=dashed];
+  n_bronze_tiingo_prices -> n_silver_tiingo_prices [label="mdl.build_silver_prices", style=dashed];
+  n_silver_yfinance_prices -> n_gold_fact_price_daily_consensus [label="mdl.reconcile_prices", style=dashed];
+  n_silver_tiingo_prices -> n_gold_fact_price_daily_consensus [label="mdl.reconcile_prices", style=dashed];
+  n_silver_yfinance_prices -> n_gold_fact_price_daily [label="mdl.build_fact_price_daily", style=dashed];
+  n_silver_tiingo_prices -> n_gold_fact_price_daily [label="mdl.build_fact_price_daily", style=dashed];
+  n_bronze_constituents -> n_gold_dim_security [label="mdl.build_dim_security", style=dashed];
+  n_bronze_openfigi_mapping -> n_gold_dim_security [label="mdl.build_dim_security", style=dashed];
+  n_bronze_fred_series -> n_gold_fact_macro_rate [label="mdl.build_fact_macro_rate", style=dashed];
+  n_gold_dim_security -> n_governance_refdata_instrument [label="lhgov.refdata_sync", style=dashed];
+}

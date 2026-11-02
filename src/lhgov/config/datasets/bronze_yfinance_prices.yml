@@ -1,0 +1,117 @@
+dataset: bronze.yfinance_prices
+layer: bronze
+path: bronze/yfinance_prices
+source_id: yfinance
+description: Daily OHLCV from yfinance. Each ingest partition carries the full history for the universe.
+primary_key: [ticker, date]
+series_key: [ticker]
+date_column: date
+# More than 2% of a partition held back means the feed broke, not a few rows.
+max_quarantine_rate: 0.02
+contract:
+  ticker: string
+  date: datetime
+  open: float
+  high: float
+  low: float
+  close: float
+  adj_close: float
+  volume: int
+  dividends: float
+  stock_splits: float
+optional_columns: [dividends, stock_splits]
+rules:
+  - id: schema_contract
+    kind: schema
+    severity: fail
+  - id: key_not_null
+    kind: not_null
+    columns: [ticker, date]
+    severity: quarantine
+  - id: close_not_null
+    kind: not_null
+    columns: [close, adj_close]
+    severity: quarantine
+  - id: duplicate_key
+    kind: unique
+    columns: [ticker, date]
+    severity: quarantine
+  - id: positive_prices
+    kind: range
+    columns: [open, high, low, close, adj_close]
+    min: 0
+    min_inclusive: false
+    severity: quarantine
+  - id: volume_non_negative
+    kind: range
+    columns: [volume]
+    min: 0
+    severity: quarantine
+  - id: high_ge_low
+    kind: expression
+    expr: "high >= low"
+    severity: quarantine
+  - id: open_close_inside_range
+    description: 1bp tolerance; yfinance occasionally prints open marginally outside the day's range
+    kind: expression
+    expr: "low <= open * 1.0001 and open <= high * 1.0001 and low <= close * 1.0001 and close <= high * 1.0001"
+    severity: warn
+  - id: future_dated
+    kind: expression
+    expr: "date <= @as_of"
+    severity: quarantine
+  - id: freshness
+    kind: freshness
+    column: date
+    max_lag_days: 5
+    severity: fail
+  - id: partition_volume
+    kind: row_count
+    min_rows: 1
+    max_drop_vs_previous: 0.2
+    max_series_drop_vs_previous: 0.05
+    severity: fail
+  - id: trading_day_gaps
+    kind: ts_gaps
+    max_missing_per_series: 0
+    severity: warn
+  - id: series_lag
+    kind: ts_series_lag
+    max_lag_periods: 3
+    severity: warn
+  - id: stale_close
+    kind: ts_stale
+    value_column: close
+    max_run: 5
+    severity: warn
+  - id: return_outlier
+    kind: ts_mad_outlier
+    value_column: adj_close
+    window: 60
+    min_periods: 20
+    threshold: 10
+    severity: warn
+  - id: price_spike
+    kind: ts_spike
+    value_column: adj_close
+    threshold: 0.25
+    reversal_tolerance: 0.2
+    severity: quarantine
+    exceptions:   # reviewed: real two-day reversals in market reports, not bad prints
+      - {ticker: PCG, date: 2019-10-28, reviewed: 2026-10-30,
+         note: "PG&E fell about 24% to a record low during the Kincade fire, then rose 33.1% on 2019-10-29 (ABC7, KTVU)"}
+      - {ticker: OKE, date: 2020-03-18, reviewed: 2026-10-30,
+         note: "ONEOK -28.4% on 2020-03-18 and +33.2% on 2020-03-19 as oil fell to its lowest since 2002"}
+      - {ticker: HIG, date: 2020-03-18, reviewed: 2026-10-30,
+         note: "Hartford -21.2% on 2020-03-18 and +27.7% on 2020-03-19 in the March 2020 sell-off"}
+  - id: split_not_adjusted
+    kind: ts_split_adjustment
+    adjusted_columns: [adj_close]
+    split_column: stock_splits
+    severity: quarantine
+  - id: unexplained_jump
+    kind: ts_unexplained_jump
+    value_column: adj_close
+    threshold: 0.4
+    split_column: stock_splits
+    severity: warn
