@@ -47,7 +47,9 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7.5, "text.color
 
 def box(fig, x, y, w, h):
     ax = fig.add_axes([x / W, 1 - (y + h) / H, w / W, h / H])
-    ax.set_xlim(0, w); ax.set_ylim(h, 0); ax.axis("off")  # millimetres, y down
+    ax.set_xlim(0, w)
+    ax.set_ylim(h, 0)
+    ax.axis("off")  # millimetres, y down
     return ax
 
 
@@ -126,7 +128,8 @@ def build() -> None:
     node(a, 48, 40, 34, 20, "Lineage\nevery job writes its\ninputs, outputs and\nrow counts")
     node(a, 136, 40, 46, 20, "Entitlements\none Postgres role and one\nschema of secured views\nper role (columns + rows)")
     node(a, 90, 40, 38, 20, "Gateway\nruns each read under\nthe role, audits every\nallowed or denied read")
-    arrow(a, (159, 28), (159, 40)); arrow(a, (136, 50), (128, 50))
+    arrow(a, (159, 28), (159, 40))
+    arrow(a, (136, 50), (128, 50))
 
     # headline numbers
     tiles = [(f"{len(caught_kinds)} of {len(kinds)}", f"kinds of seeded defect caught\n({len(catches)} rows or events in all)"),
@@ -135,7 +138,8 @@ def build() -> None:
              ("582", "future-dated rows held on the\nfirst real run (a lakehouse bug)")]
     tw = (W - 2 * M - 12) / 4
     for i, (v, lab) in enumerate(tiles):
-        t = fig.add_axes([(M + i * (tw + 4)) / W, 1 - (100 + 19) / H, tw / W, 19 / H]); t.axis("off")
+        t = fig.add_axes([(M + i * (tw + 4)) / W, 1 - (100 + 19) / H, tw / W, 19 / H])
+        t.axis("off")
         t.add_patch(FancyBboxPatch((0, 0), 1, 1, boxstyle="round,pad=0,rounding_size=0.05", fc="#f9f9f9", ec=GRID,
                                    lw=0.6, transform=t.transAxes))
         t.text(0.07, 0.70, v, fontsize=13, weight="bold", va="center", transform=t.transAxes)
